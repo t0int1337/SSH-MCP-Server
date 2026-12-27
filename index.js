@@ -26,8 +26,10 @@ const packageJson = JSON.parse(readFileSync(resolve(packageRoot, 'package.json')
 
 function installClaudeConfiguration() {
   const isWindows = process.platform === 'win32';
-  const pkg = '@zibdie/ssh-mcp-server@latest';
   const shell = isWindows;
+  // A shell splits an unquoted path at its spaces.
+  const entryPoint = resolve(packageRoot, 'index.js');
+  const quotedEntryPoint = shell ? `"${entryPoint}"` : entryPoint;
 
   try {
     execFileSync('claude', ['mcp', 'remove', 'ssh-mcp-server'], { stdio: 'pipe', shell });
@@ -36,16 +38,14 @@ function installClaudeConfiguration() {
     // The server may not be configured yet.
   }
 
-  const args = isWindows
-    ? ['mcp', 'add', 'ssh-mcp-server', '--', 'cmd', '/c', 'npx', pkg]
-    : ['mcp', 'add', 'ssh-mcp-server', '--', 'npx', pkg];
+  const args = ['mcp', 'add', 'ssh-mcp-server', '--', 'node', quotedEntryPoint];
 
   console.log(`Detected platform: ${process.platform}`);
   console.log(`Running: claude ${args.join(' ')}`);
   try {
     execFileSync('claude', args, { stdio: 'inherit', shell });
     console.log('\nSSH MCP Server has been added to Claude CLI.');
-    console.log('Run "ssh-mcp-server --gui" to configure servers, then restart Claude CLI.');
+    console.log('Run "npm run gui" to configure servers, then restart Claude CLI.');
   } catch (error) {
     console.error(`\nFailed to add MCP server: ${error.message}`);
     process.exitCode = 1;

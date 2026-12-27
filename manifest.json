@@ -1,6 +1,6 @@
 {
   "dxt_version": "1.0.0",
-  "name": "@zibdie/ssh-mcp-server",
+  "name": "@t0int1337/ssh-mcp-server",
   "description": "SSH MCP infrastructure manager with profiles, jump hosts, tunnels, sync, inventory, terminals, logs, and schedules",
   "author": {
     "name": "Nour Zibdie",
@@ -9,9 +9,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/zibdie/SSH-MCP-Server"
+    "url": "https://github.com/t0int1337/SSH-MCP-Server"
   },
-  "homepage": "https://github.com/zibdie/SSH-MCP-Server",
+  "homepage": "https://github.com/t0int1337/SSH-MCP-Server",
   "keywords": [
     "mcp",
     "server",

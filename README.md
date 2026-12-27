@@ -1,15 +1,16 @@
 # SSH MCP Server
 
+> Based on [zibdie/SSH-MCP-Server](https://github.com/zibdie/SSH-MCP-Server) by **Nour Zibdie**, used under the MIT License. This version continues from v1.0.10 and is maintained separately, so please report problems with it here and not to the original author. The npm package `@zibdie/ssh-mcp-server` is the original project, not this one.
+
 A cross-platform Model Context Protocol server for managing SSH systems by configured name. Server addresses, usernames, passwords, key paths, and passphrases stay behind the MCP boundary.
 
-## What changed in v3
+## What changed from the original
 
-Version 3 adds infrastructure workflows around the name-based profile system.
+In the original, credentials are passed through the tool calls. This version works with saved server profiles and adds infrastructure workflows around them.
 
 - Background jobs run detached on the server and survive SSH disconnects and MCP restarts.
 - Files and directories can be copied directly between two servers.
 - Large transfers reconnect, resume, report progress, and are verified with SHA-256.
-
 - Agents discover enabled profiles with `ssh_list_servers`.
 - Every SSH tool accepts a `server` name instead of host credentials or a connection ID.
 - Connections open automatically, are pooled, and close after an idle timeout.
@@ -28,41 +29,32 @@ Version 3 adds infrastructure workflows around the name-based profile system.
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 20 or newer
 - An SSH server that supports password, private-key, or SSH-agent authentication
 - `SSH_AUTH_SOCK` when using SSH-agent profiles
 
 ## Install
 
-Add the server to Claude CLI:
+```bash
+git clone https://github.com/t0int1337/SSH-MCP-Server.git
+cd SSH-MCP-Server
+npm install
+```
+
+Add it to Claude CLI:
 
 ```bash
-npx @zibdie/ssh-mcp-server@latest --install
+node index.js --install
 ```
 
-Or configure an MCP client manually.
-
-macOS and Linux:
+Or configure any MCP client with the full path to `index.js`. On Windows, write the path with forward slashes or doubled backslashes:
 
 ```json
 {
   "mcpServers": {
     "ssh-mcp-server": {
-      "command": "npx",
-      "args": ["-y", "@zibdie/ssh-mcp-server@latest"]
-    }
-  }
-}
-```
-
-Windows:
-
-```json
-{
-  "mcpServers": {
-    "ssh-mcp-server": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@zibdie/ssh-mcp-server@latest"]
+      "command": "node",
+      "args": ["/path/to/SSH-MCP-Server/index.js"]
     }
   }
 }
@@ -73,13 +65,7 @@ Windows:
 Launch the local profile manager:
 
 ```bash
-npx -y @zibdie/ssh-mcp-server@latest --gui
-```
-
-For a global or repository installation:
-
-```bash
-ssh-mcp-server --gui
+npm run gui
 ```
 
 The GUI binds to a random port on `127.0.0.1`, opens a browser, and authenticates API calls with a random session token. It is separate from the stdio MCP process.
@@ -89,8 +75,8 @@ Create a profile with a lowercase name such as `production`, choose its authenti
 GUI options:
 
 ```bash
-ssh-mcp-server --gui --port 7345
-ssh-mcp-server --gui --no-open
+node index.js --gui --port 7345
+node index.js --gui --no-open
 ```
 
 ## Agent workflow
@@ -397,6 +383,8 @@ SSH_MCP_LIVE_WINDOWS=my-windows SSH_MCP_LIVE_POSIX=my-linux node --test test/job
 SSH_MCP_LIVE_COPY=server-a,server-b node --test test/copy-live.test.js
 ```
 
-## License
+## Credits and license
 
-MIT
+Original work by [Nour Zibdie](https://github.com/zibdie): [zibdie/SSH-MCP-Server](https://github.com/zibdie/SSH-MCP-Server). Changes since v1.0.10 by [t0int1337](https://github.com/t0int1337).
+
+Released under the [MIT License](LICENSE), like the original.

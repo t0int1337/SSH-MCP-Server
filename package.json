@@ -1,11 +1,10 @@
 {
-  "name": "@zibdie/ssh-mcp-server",
+  "name": "@t0int1337/ssh-mcp-server",
   "version": "3.0.0",
   "description": "SSH MCP infrastructure manager with profiles, jump hosts, tunnels, sync, inventory, terminals, logs, and schedules",
   "main": "index.js",
   "type": "module",
   "bin": {
-    "@zibdie/ssh-mcp-server": "./index.js",
     "ssh-mcp-server": "./index.js"
   },
   "scripts": {
@@ -30,17 +29,20 @@
     "automation"
   ],
   "author": "Nour Zibdie <nour@zibdie.com>",
+  "contributors": [
+    "t0int1337 (https://github.com/t0int1337)"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/zibdie/SSH-MCP-Server.git"
+    "url": "https://github.com/t0int1337/SSH-MCP-Server.git"
   },
-  "homepage": "https://github.com/zibdie/SSH-MCP-Server",
+  "homepage": "https://github.com/t0int1337/SSH-MCP-Server",
   "bugs": {
-    "url": "https://github.com/zibdie/SSH-MCP-Server/issues"
+    "url": "https://github.com/t0int1337/SSH-MCP-Server/issues"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "files": [
     "index.js",
@@ -62,5 +64,10 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "typescript": "^5.0.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "ssh2": false,
+    "cpu-features": false
   }
 }
