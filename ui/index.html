@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SSH MCP Server</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/inventory.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>SSH MCP Server</h1>
+        <p id="registryPath" class="muted"></p>
+      </div>
+      <nav class="tabs" aria-label="Views">
+        <button id="serversTab" type="button" aria-pressed="true">Servers</button>
+        <button id="inventoryTab" type="button" aria-pressed="false">Inventory</button>
+      </nav>
+      <div class="topbar-actions">
+        <span id="status" class="status" role="status">Loading</span>
+        <button id="newServer" type="button" class="primary">Add server</button>
+      </div>
+    </header>
+
+    <main id="serversView" class="workspace">
+      <section class="server-list" aria-labelledby="serversHeading">
+        <div class="section-heading">
+          <h2 id="serversHeading">Servers</h2>
+          <span id="serverCount" class="count">0</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Host</th>
+                <th>Authentication</th>
+                <th>Trust</th>
+                <th class="actions-column">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="serverRows"></tbody>
+          </table>
+          <div id="emptyState" class="empty" hidden>No servers configured</div>
+        </div>
+      </section>
+
+      <section class="editor" aria-labelledby="editorHeading">
+        <div class="section-heading editor-heading">
+          <div>
+            <h2 id="editorHeading">Add server</h2>
+            <p id="editorSubtitle" class="muted">New profile</p>
+          </div>
+          <label class="toggle"><input id="enabled" type="checkbox" checked><span>Enabled</span></label>
+        </div>
+
+        <div id="editorInventory" class="editor-inventory" hidden>
+          <p id="editorInventoryText"></p>
+          <button id="editorInventoryOpen" type="button" class="table-button">Show details</button>
+        </div>
+
+        <form id="serverForm">
+          <div class="form-grid">
+            <label>Name<input id="name" name="name" required pattern="[a-z][a-z0-9_-]{0,62}" placeholder="production"></label>
+            <label>Description<input id="description" name="description" placeholder="Production web server"></label>
+            <label class="wide">Tags<input id="tags" name="tags" placeholder="production, web"></label>
+            <label class="wide">Host<input id="host" name="host" required placeholder="server.example.com"></label>
+            <label>Port<input id="port" name="port" type="number" min="1" max="65535" value="22" required></label>
+            <label>Username<input id="username" name="username" required placeholder="deploy"></label>
+            <label class="wide">Jump host profile (optional)<input id="jumpHost" name="jumpHost" list="jumpHostProfiles" placeholder="bastion"></label>
+            <datalist id="jumpHostProfiles"></datalist>
+            <label class="wide">Authentication
+              <select id="authType" name="authType">
+                <option value="agent">SSH agent</option>
+                <option value="privateKey">Private key</option>
+                <option value="password">Password</option>
+              </select>
+            </label>
+            <label id="passwordField" class="wide auth-field" hidden>Password<input id="password" name="password" type="password" autocomplete="new-password"></label>
+            <label id="keyPathField" class="wide auth-field" hidden>Private key path<input id="privateKeyPath" name="privateKeyPath" placeholder="~/.ssh/id_ed25519"></label>
+            <label id="passphraseField" class="wide auth-field" hidden>Key passphrase<input id="passphrase" name="passphrase" type="password" autocomplete="new-password"></label>
+          </div>
+
+          <div class="fingerprint-row">
+            <label>Host fingerprint<input id="hostFingerprint" name="hostFingerprint" readonly placeholder="Not trusted"></label>
+            <button id="clearFingerprint" type="button" class="secondary" disabled>Clear trust</button>
+          </div>
+
+          <details>
+            <summary>Connection settings</summary>
+            <div class="form-grid settings-grid">
+              <label>Connect timeout (ms)<input id="readyTimeout" type="number" min="5000" max="120000" value="20000"></label>
+              <label>Command timeout (ms)<input id="commandTimeout" type="number" min="1000" max="3600000" value="120000"></label>
+              <label>Keepalive interval (ms)<input id="keepaliveInterval" type="number" min="0" max="60000" value="10000"></label>
+              <label>Keepalive retries<input id="keepaliveCountMax" type="number" min="1" max="10" value="3"></label>
+              <label>Idle disconnect (ms)<input id="idleTimeout" type="number" min="0" max="3600000" value="300000"></label>
+              <label>Output limit (bytes)<input id="maxOutputBytes" type="number" min="65536" max="20971520" value="8388608"></label>
+              <label>Concurrent operations<input id="maxConcurrentOperations" type="number" min="1" max="16" value="4"></label>
+              <label class="toggle wide"><input id="compression" type="checkbox"><span>SSH compression</span></label>
+            </div>
+          </details>
+
+          <div class="form-actions">
+            <button id="deleteServer" type="button" class="danger" hidden>Delete</button>
+            <span class="action-spacer"></span>
+            <button id="testServer" type="button" class="secondary">Save and test</button>
+            <button type="submit" class="primary">Save</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <main id="inventoryView" class="inventory" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Inventory</h2>
+          <p id="inventoryNote" class="muted" role="status"></p>
+        </div>
+        <div class="inventory-tools">
+          <label>Filter<input id="inventoryFilter" type="search" placeholder="Name, system, processor"></label>
+          <label>Sort by
+            <select id="inventorySort">
+              <option value="name">Name</option>
+              <option value="cpu">Processor threads</option>
+              <option value="memory">Memory size</option>
+              <option value="memoryUse">Memory in use</option>
+              <option value="storage">Storage size</option>
+              <option value="storageUse">Storage in use</option>
+              <option value="download">Download speed</option>
+            </select>
+          </label>
+          <button id="collectAll" type="button" class="primary">Collect all</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="inventory-table">
+          <thead>
+            <tr><th class="col-server">Server</th><th class="col-system">System</th><th>Processor and graphics</th><th class="col-usage">Memory</th><th class="col-usage">Storage</th><th class="col-internet">Internet</th><th class="col-uptime">Uptime</th><th class="col-action"></th></tr>
+          </thead>
+          <tbody id="inventoryRows"></tbody>
+        </table>
+        <div id="inventoryEmpty" class="empty" hidden></div>
+      </div>
+    </main>
+  </body>
+</html>

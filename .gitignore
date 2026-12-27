@@ -83,7 +83,7 @@ ehthumbs.db
 Thumbs.db
 
 # Logs
-logs
+/logs
 *.log
 
 # Build output

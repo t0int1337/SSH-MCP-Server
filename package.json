@@ -1,7 +1,7 @@
 {
   "name": "@zibdie/ssh-mcp-server",
-  "version": "1.0.10",
-  "description": "Cross-platform MCP server for SSH connections with comprehensive remote server management tools",
+  "version": "3.0.0",
+  "description": "SSH MCP infrastructure manager with profiles, jump hosts, tunnels, sync, inventory, terminals, logs, and schedules",
   "main": "index.js",
   "type": "module",
   "bin": {
@@ -11,8 +11,9 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "test": "echo \"No tests specified\" && exit 0",
-    "lint": "echo \"No linting configured\" && exit 0",
+    "gui": "node index.js --gui",
+    "test": "node --test",
+    "lint": "node --check index.js && node --check src/audit/audit-store.js && node --check src/execution/execution-manager.js && node --check src/execution/output-store.js && node --check src/gui/gui-server.js && node --check src/inventory/facts.js && node --check src/inventory/inventory-manager.js && node --check src/jobs/job-manager.js && node --check src/jobs/job-scripts.js && node --check src/jobs/remote-job-runner.js && node --check src/logs/log-stream-manager.js && node --check src/mcp/ssh-mcp-server.js && node --check src/registry/server-registry.js && node --check src/schedules/schedule-manager.js && node --check src/ssh/connection-manager.js && node --check src/ssh/remote-platform.js && node --check src/sync/sync-manager.js && node --check src/terminal/terminal-manager.js && node --check src/transfer/server-copy.js && node --check src/transfer/transfer-engine.js && node --check src/transfer/transfer-manager.js && node --check src/transfer/transfer-tracker.js && node --check src/tunnels/tunnel-manager.js && node --check ui/app.js && node --check ui/inventory.js",
     "type-check": "tsc --noEmit",
     "build": "echo \"No build step required\" && exit 0",
     "prepublishOnly": "npm run test && npm run lint && npm run type-check"
@@ -43,6 +44,8 @@
   },
   "files": [
     "index.js",
+    "src",
+    "ui",
     "README.md",
     "package.json",
     "manifest.json"
@@ -51,10 +54,11 @@
     "access": "public"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^0.6.0",
-    "ssh2": "^1.15.0"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@xterm/headless": "^6.0.0",
+    "better-sqlite3": "^12.11.1",
+    "ssh2": "^1.16.0"
   },
-  "peerDependencies": {},
   "devDependencies": {
     "@types/node": "^20.0.0",
     "typescript": "^5.0.0"

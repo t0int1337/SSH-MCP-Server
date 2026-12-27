@@ -1,7 +1,7 @@
 {
   "dxt_version": "1.0.0",
   "name": "@zibdie/ssh-mcp-server",
-  "description": "MCP server for SSH connections with comprehensive remote server management tools",
+  "description": "SSH MCP infrastructure manager with profiles, jump hosts, tunnels, sync, inventory, terminals, logs, and schedules",
   "author": {
     "name": "Nour Zibdie",
     "url": "https://github.com/zibdie"
