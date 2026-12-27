@@ -29,7 +29,7 @@ In the original, credentials are passed through the tool calls. This version wor
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22 or newer
 - An SSH server that supports password, private-key, or SSH-agent authentication
 - `SSH_AUTH_SOCK` when using SSH-agent profiles
 

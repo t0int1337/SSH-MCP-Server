@@ -42,7 +42,7 @@
     "url": "https://github.com/t0int1337/SSH-MCP-Server/issues"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "files": [
     "index.js",
